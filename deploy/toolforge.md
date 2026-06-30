@@ -73,19 +73,7 @@ curl -s https://sentinel.toolforge.org/health
 # expect: "frontend": "built"
 ```
 
-## 3. Run database migrations
-
-After first deploy or schema changes:
-
-```bash
-become sentinel
-webservice --help   # confirm shell access
-cd backend && alembic upgrade head
-```
-
-You may need a one-off job or `webservice shell` depending on your build image layout.
-
-## 4. Build and start webservice
+## 3. Build and start webservice
 
 ```bash
 become sentinel
@@ -97,7 +85,39 @@ toolforge webservice buildservice start --mount=none
 
 Visit: `https://sentinel.toolforge.org/health`
 
-## 5. Verify OAuth flow
+Migrations run automatically when the webservice starts (`alembic upgrade head` in the
+`web` Procfile entry). After the first successful deploy you should see tables in ToolsDB.
+
+To run migrations without restarting the webservice (e.g. after a schema-only change):
+
+```bash
+become sentinel
+toolforge build show   # note the image tag, e.g. tool-sentinel/tool-sentinel:abc123
+
+toolforge jobs run --wait \
+  --image tool-sentinel/tool-sentinel:latest \
+  --command migrate \
+  migrate
+```
+
+Or invoke Alembic directly:
+
+```bash
+toolforge jobs run --wait \
+  --image tool-sentinel/tool-sentinel:latest \
+  --command "sh -c 'cd backend && alembic upgrade head'" \
+  migrate
+```
+
+Verify tables exist:
+
+```bash
+sql tools
+USE sXXXXX__sentinel;
+SHOW TABLES;
+```
+
+## 4. Verify OAuth flow
 
 1. Open `https://sentinel.toolforge.org`
 2. Click login → Meta-Wiki OAuth
@@ -134,6 +154,7 @@ The poller writes new edits to Redis; connected dashboard clients receive them o
 | OAuth redirect mismatch | Ensure Meta-Wiki consumer URL matches `WIKIMEDIA_OAUTH_REDIRECT_URI` exactly |
 | 502 on startup | Check `toolforge webservice logs`; verify `Procfile` and `requirements.txt` at repo root |
 | `/` returns 404, `/health` OK | Frontend not built — check `/health` for `"frontend": "missing"`; rebuild after pushing `project.toml` + root `package.json` |
+| `Table '…users' doesn't exist` on login | Migrations not applied — redeploy (auto-migrate on start) or run `toolforge jobs run --command migrate` |
 | DB connection failed | Confirm ToolsDB database exists; check `DATABASE_URL` credentials |
 | Redis key collisions | Verify `REDIS_KEY_PREFIX` is set and unique |
 | API rate limits | Poller must sleep ≥1s between MediaWiki requests |

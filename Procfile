@@ -1,1 +1,2 @@
-web: cd backend && gunicorn app.main:app -k uvicorn.workers.UvicornWorker --workers=2 --timeout 60 --bind 0.0.0.0:${PORT:-8000}
+web: cd backend && alembic upgrade head && gunicorn app.main:app -k uvicorn.workers.UvicornWorker --workers=2 --timeout 60 --bind 0.0.0.0:${PORT:-8000}
+migrate: cd backend && alembic upgrade head

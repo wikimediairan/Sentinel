@@ -3,6 +3,7 @@ import { cdxIconAppearance, cdxIconMoon } from "@wikimedia/codex-icons";
 import { useI18n } from "vue-i18n";
 import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
 
+import logoUrl from "@/assets/logo.svg";
 import { useAuthStore } from "@/stores/auth";
 import { bindCodexToast } from "@/stores/toast";
 import { isDark, toggleDark } from "@/theme";
@@ -30,7 +31,7 @@ function navClass(path: string): string {
     <header class="sentinel-layout__header">
       <div class="sentinel-layout__header-inner">
         <RouterLink to="/" class="sentinel-layout__brand">
-          <span class="sentinel-layout__logo">S</span>
+          <img class="sentinel-layout__logo" :src="logoUrl" alt="" width="32" height="32" />
           <span class="sentinel-layout__title">Sentinel</span>
         </RouterLink>
         <nav class="sentinel-layout__nav">
