@@ -1,0 +1,13 @@
+# Toolforge / Heroku CNB: Node builds the Vue SPA, Python runs the API.
+# https://wikitech.wikimedia.org/wiki/Help:Toolforge/Building_container_images
+[_]
+schema-version = "0.2"
+
+[[io.buildpacks.group]]
+id = "heroku/nodejs"
+
+[[io.buildpacks.group]]
+id = "heroku/python"
+
+[[io.buildpacks.group]]
+id = "heroku/procfile"

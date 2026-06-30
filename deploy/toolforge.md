@@ -48,20 +48,21 @@ REDIS_URL=redis://redis.svc.tools.eqiad1.wikimedia.cloud:6379/0
 
 **Important:** Always prefix Redis keys (`REDIS_KEY_PREFIX`) — the shared Redis has no access control.
 
-## 2. Build frontend into static assets
+## 2. Frontend build (automatic)
 
-On your dev machine before pushing:
+The root `package.json` + `project.toml` tell Toolforge to run the Node buildpack
+before Python. During the image build, `heroku-postbuild` compiles the Vue app into
+`backend/app/static/` (gitignored — created at build time, not committed).
+
+Verify after deploy:
 
 ```bash
-cd frontend
-npm ci
-npm run build
-git add backend/app/static
-git commit -m "Build frontend for deployment"
-git push
+curl -s https://sentinel.toolforge.org/health
+# expect: "frontend": "built"
 ```
 
-The Vite build outputs to `backend/app/static/` which FastAPI serves in production.
+If you see `"frontend": "missing"`, check build logs for npm/heroku-postbuild errors.
+Common fix: ensure `project.toml` lists `heroku/nodejs` before `heroku/python`.
 
 ## 3. Run database migrations
 
@@ -123,6 +124,7 @@ The poller writes new edits to Redis; connected dashboard clients receive them o
 |-------|-----|
 | OAuth redirect mismatch | Ensure Meta-Wiki consumer URL matches `WIKIMEDIA_OAUTH_REDIRECT_URI` exactly |
 | 502 on startup | Check `toolforge webservice logs`; verify `Procfile` and `requirements.txt` at repo root |
+| `/` returns 404, `/health` OK | Frontend not built — check `/health` for `"frontend": "missing"`; rebuild after pushing `project.toml` + root `package.json` |
 | DB connection failed | Confirm ToolsDB database exists; check `DATABASE_URL` credentials |
 | Redis key collisions | Verify `REDIS_KEY_PREFIX` is set and unique |
 | API rate limits | Poller must sleep ≥1s between MediaWiki requests |

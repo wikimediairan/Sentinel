@@ -56,9 +56,16 @@ def create_app() -> FastAPI:
 
     @app.get("/health")
     async def health() -> dict:
-        return {"status": "ok", "service": "sentinel"}
+        index = STATIC_DIR / "index.html"
+        return {
+            "status": "ok",
+            "service": "sentinel",
+            "frontend": "built" if index.exists() else "missing",
+            "static_dir": str(STATIC_DIR),
+        }
 
-    if STATIC_DIR.exists():
+    index_path = STATIC_DIR / "index.html"
+    if index_path.exists():
         assets_dir = STATIC_DIR / "assets"
         if assets_dir.exists():
             app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
@@ -75,6 +82,8 @@ def create_app() -> FastAPI:
             from fastapi import HTTPException
 
             raise HTTPException(status_code=404, detail="Frontend not built")
+    else:
+        logger.warning("Frontend static files missing at %s", STATIC_DIR)
 
     return app
 
