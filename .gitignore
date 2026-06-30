@@ -9,6 +9,7 @@ venv/
 # Node
 node_modules/
 frontend/dist/
+.npmrc
 
 # Frontend build output is committed for Toolforge (buildpack npm install is unreliable).
 
