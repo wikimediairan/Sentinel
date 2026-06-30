@@ -3,6 +3,7 @@ import { cdxIconAppearance, cdxIconMoon } from "@wikimedia/codex-icons";
 import { useI18n } from "vue-i18n";
 import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
 
+import AppFooter from "@/components/AppFooter.vue";
 import logoUrl from "@/assets/logo.svg";
 import { useAuthStore } from "@/stores/auth";
 import { bindCodexToast } from "@/stores/toast";
@@ -82,6 +83,7 @@ function navClass(path: string): string {
     <main class="sentinel-layout__main">
       <RouterView />
     </main>
+    <AppFooter />
     <CdxToastContainer />
   </div>
 </template>

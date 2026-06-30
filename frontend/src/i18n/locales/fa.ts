@@ -71,6 +71,13 @@ const fa: DeepStringRecord<typeof en> = {
     switchToLight: "حالت روشن",
     switchToDark: "حالت تاریک",
   },
+  footer: {
+    attribution: "ساخته‌شده با ❤️ توسط {arian} – {gitlab} – {toolforge}",
+    gitlab: "منبع در گیت‌لب ویکی‌مدیا",
+    toolforge: "میزبانی‌شده در تول‌فورج ویکی‌مدیا",
+    license: "تحت مجوز {license}",
+    licenseName: "GNU GPL v3 یا بالاتر",
+  },
   login: {
     tagline: "پایش و نشان‌گذاری مشترک برای پاترول‌های ویکی‌پدیای فارسی",
     featureWatch: "پیگیری کاربران و مقالات نشان‌گذاری‌شده",

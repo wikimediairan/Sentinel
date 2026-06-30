@@ -67,6 +67,13 @@ export default {
     switchToLight: "Switch to light mode",
     switchToDark: "Switch to dark mode",
   },
+  footer: {
+    attribution: "Created with ❤️ by {arian} – {gitlab} – {toolforge}",
+    gitlab: "Source on Wikimedia GitLab",
+    toolforge: "Served via Wikimedia Toolforge",
+    license: "Licensed under {license}",
+    licenseName: "GNU GPL v3 or later",
+  },
   login: {
     tagline: "Shared monitoring and bookmarking for FaWiki patrollers",
     featureWatch: "Watch bookmarked users and articles",

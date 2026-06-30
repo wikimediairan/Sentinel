@@ -28,6 +28,8 @@ html[dir="rtl"] body {
 
 /* App shell */
 .sentinel-layout {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   background-color: var(--background-color-base-subtle, #f8f9fa);
 }
@@ -80,9 +82,44 @@ html[dir="rtl"] body {
 }
 
 .sentinel-layout__main {
+  flex: 1;
   max-width: 80rem;
+  width: 100%;
   margin-inline: auto;
   padding: 1.5rem 1rem;
+}
+
+.sentinel-footer {
+  margin-top: auto;
+  border-top: 1px solid var(--sentinel-border);
+  background-color: var(--background-color-base, #fff);
+}
+
+.sentinel-footer__inner {
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: 1.25rem 1rem;
+  text-align: center;
+}
+
+.sentinel-footer__line {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--sentinel-muted);
+}
+
+.sentinel-footer__line + .sentinel-footer__line {
+  margin-top: 0.25rem;
+}
+
+.sentinel-footer a {
+  color: var(--sentinel-blue);
+  text-decoration: none;
+}
+
+.sentinel-footer a:hover {
+  text-decoration: underline;
 }
 
 .sentinel-nav__link {
