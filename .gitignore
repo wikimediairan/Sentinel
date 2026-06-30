@@ -10,8 +10,7 @@ venv/
 node_modules/
 frontend/dist/
 
-# Build output copied into backend
-backend/app/static/
+# Frontend build output is committed for Toolforge (buildpack npm install is unreliable).
 
 # IDE / OS
 .idea/

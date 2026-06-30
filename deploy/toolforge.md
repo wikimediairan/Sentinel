@@ -48,12 +48,23 @@ REDIS_URL=redis://redis.svc.tools.eqiad1.wikimedia.cloud:6379/0
 
 **Important:** Always prefix Redis keys (`REDIS_KEY_PREFIX`) — the shared Redis has no access control.
 
-## 2. Frontend build (automatic)
+## 2. Build and commit the frontend
 
-Toolforge injects the Node buildpack (Node binary only). The root `package.json`
-`heroku-postbuild` hook does **not** run when there are no npm dependencies at the
-repo root. Instead, `project.toml` runs `bin/build-frontend` after `pip install` to
-compile the Vue app into `backend/app/static/` (gitignored — created at build time).
+Toolforge's build service does **not** reliably run `npm run build` for this repo
+(only the Node binary is installed; `heroku-postbuild` is skipped). Commit the
+compiled SPA instead:
+
+```bash
+# From repo root, before every deploy that changes the frontend:
+npm run build:frontend
+# or: bash bin/build-frontend
+
+git add backend/app/static package-lock.json
+git commit -m "Build frontend for deployment"
+git push
+```
+
+The Vite output lands in `backend/app/static/` and FastAPI serves it in production.
 
 Verify after deploy:
 
@@ -61,9 +72,6 @@ Verify after deploy:
 curl -s https://sentinel.toolforge.org/health
 # expect: "frontend": "built"
 ```
-
-If you see `"frontend": "missing"`, check build logs for npm/heroku-postbuild errors.
-Common fix: ensure `project.toml` lists `heroku/nodejs` before `heroku/python`.
 
 ## 3. Run database migrations
 

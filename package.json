@@ -1,11 +1,14 @@
 {
   "name": "sentinel",
   "private": true,
+  "workspaces": [
+    "frontend"
+  ],
   "engines": {
     "node": "22.x"
   },
   "scripts": {
-    "build": "cd frontend && npm ci --include=dev && npm run build",
-    "heroku-postbuild": "npm run build"
+    "build:frontend": "npm run build -w sentinel-frontend",
+    "heroku-postbuild": "npm run build:frontend"
   }
 }

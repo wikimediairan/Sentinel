@@ -91,10 +91,12 @@ uvicorn app.main:app --reload --port 8000
 ## Production build (Toolforge)
 
 ```bash
-cd frontend && npm ci && npm run build   # → backend/app/static/
+npm run build:frontend   # → backend/app/static/
+git add backend/app/static && git commit -m "Build frontend"
 ```
 
-Then deploy via Toolforge Build Service (see `deploy/toolforge.md`).
+Commit the static assets before pushing — Toolforge does not build the Vue app
+automatically. See `deploy/toolforge.md`.
 
 ## Project layout
 
