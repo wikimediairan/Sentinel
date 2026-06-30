@@ -1,0 +1,44 @@
+# Sentinel — Wikimedia GitLab CI
+# https://gitlab.wikimedia.org/toolforge-repos/sentinel
+
+stages:
+  - test
+  - build
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  NPM_CONFIG_CACHE: "$CI_PROJECT_DIR/.cache/npm"
+
+.backend_setup: &backend_setup
+  image: python:3.13-slim
+  cache:
+    key: pip-$CI_COMMIT_REF_SLUG
+    paths:
+      - .cache/pip
+  before_script:
+    - cd backend
+    - pip install -r requirements-dev.txt
+
+backend:test:
+  <<: *backend_setup
+  stage: test
+  script:
+    - pytest -v --tb=short
+
+frontend:build:
+  image: node:22-bookworm-slim
+  stage: build
+  cache:
+    key: npm-$CI_COMMIT_REF_SLUG
+    paths:
+      - .cache/npm
+      - frontend/node_modules
+  before_script:
+    - cd frontend
+    - npm ci
+  script:
+    - npm run build
+  artifacts:
+    paths:
+      - backend/app/static/
+    expire_in: 1 week

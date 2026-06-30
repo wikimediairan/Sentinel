@@ -1,0 +1,15 @@
+from functools import lru_cache
+
+import redis.asyncio as redis
+
+from app.config import get_settings
+
+
+@lru_cache
+def get_redis() -> redis.Redis:
+    settings = get_settings()
+    return redis.from_url(settings.redis_url, decode_responses=True)
+
+
+def prefixed_key(key: str) -> str:
+    return f"{get_settings().redis_key_prefix}{key}"

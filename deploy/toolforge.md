@@ -1,0 +1,132 @@
+# Deploying Sentinel on Toolforge
+
+## Prerequisites
+
+1. [Wikimedia developer account](https://wikitech.wikimedia.org/wiki/Help:Create_a_Wikimedia_developer_account)
+2. Tool account created at [toolsadmin.wikimedia.org](https://toolsadmin.wikimedia.org/)
+3. GitLab repo: `https://gitlab.wikimedia.org/toolforge-repos/sentinel`
+4. OAuth consumer registered at [Meta-Wiki](https://meta.wikimedia.org/wiki/Special:OAuthConsumerRegistration)
+   - Redirect URL: `https://sentinel.toolforge.org/api/auth/oauth/callback`
+   - Grant: `mwoauth-authonly`
+
+## 1. Configure secrets
+
+```bash
+ssh login.toolforge.org
+become sentinel
+
+toolforge envvars set WIKIMEDIA_OAUTH_CLIENT_ID "..."
+toolforge envvars set WIKIMEDIA_OAUTH_CLIENT_SECRET "..."
+toolforge envvars set SECRET_KEY "$(openssl rand -hex 32)"
+toolforge envvars set TOKEN_ENCRYPTION_KEY "$(python3 -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
+toolforge envvars set INITIAL_ADMIN_USERNAME "YourWikiUsername"
+toolforge envvars set REDIS_KEY_PREFIX "$(openssl rand -base64 32)"
+toolforge envvars set USER_AGENT "Sentinel/0.1 (https://sentinel.toolforge.org; your@email.org)"
+toolforge envvars set FRONTEND_URL "https://sentinel.toolforge.org"
+toolforge envvars set WIKIMEDIA_OAUTH_REDIRECT_URI "https://sentinel.toolforge.org/api/auth/oauth/callback"
+toolforge envvars set DEFAULT_WIKI_URL "https://fa.wikipedia.org"
+```
+
+`DATABASE_URL` is set automatically for ToolsDB via `TOOL_TOOLSDB_*` env vars in some contexts; for explicit config:
+
+```
+mysql+aiomysql://sXXXXX:PASSWORD@tools.db.svc.wikimedia.cloud:3306/sXXXXX__sentinel
+```
+
+Create the database:
+
+```bash
+sql tools
+CREATE DATABASE sXXXXX__sentinel CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+Set Redis (shared instance):
+
+```
+REDIS_URL=redis://redis.svc.tools.eqiad1.wikimedia.cloud:6379/0
+```
+
+**Important:** Always prefix Redis keys (`REDIS_KEY_PREFIX`) — the shared Redis has no access control.
+
+## 2. Build frontend into static assets
+
+On your dev machine before pushing:
+
+```bash
+cd frontend
+npm ci
+npm run build
+git add backend/app/static
+git commit -m "Build frontend for deployment"
+git push
+```
+
+The Vite build outputs to `backend/app/static/` which FastAPI serves in production.
+
+## 3. Run database migrations
+
+After first deploy or schema changes:
+
+```bash
+become sentinel
+webservice --help   # confirm shell access
+cd backend && alembic upgrade head
+```
+
+You may need a one-off job or `webservice shell` depending on your build image layout.
+
+## 4. Build and start webservice
+
+```bash
+become sentinel
+toolforge build start https://gitlab.wikimedia.org/toolforge-repos/sentinel.git
+toolforge build show    # wait for Succeeded
+
+toolforge webservice buildservice start --mount=none
+```
+
+Visit: `https://sentinel.toolforge.org/health`
+
+## 5. Verify OAuth flow
+
+1. Open `https://sentinel.toolforge.org`
+2. Click login → Meta-Wiki OAuth
+3. First admin user (`INITIAL_ADMIN_USERNAME`) should land on dashboard
+4. Other users should see pending-approval screen
+5. Admin approves users at `/admin`
+
+## Continuous job (Phase 2 — live feed poller)
+
+The webservice and the poller must not both poll MediaWiki in production. Disable the in-process poller on the webservice:
+
+```bash
+toolforge envvars set FEED_POLLER_ENABLED "false"
+toolforge envvars set FEED_POLL_INTERVAL_SECONDS "60"
+```
+
+Then start a continuous job (from the backend directory in the built image):
+
+```bash
+toolforge jobs run \
+  --image <your-built-image> \
+  --command "cd backend && python -m app.services.poller" \
+  --continuous \
+  --emails onfailure \
+  edit-poller
+```
+
+The poller writes new edits to Redis; connected dashboard clients receive them over WebSocket (`/api/feed/ws`).
+
+## Troubleshooting
+
+| Issue | Fix |
+|-------|-----|
+| OAuth redirect mismatch | Ensure Meta-Wiki consumer URL matches `WIKIMEDIA_OAUTH_REDIRECT_URI` exactly |
+| 502 on startup | Check `toolforge webservice logs`; verify `Procfile` and `requirements.txt` at repo root |
+| DB connection failed | Confirm ToolsDB database exists; check `DATABASE_URL` credentials |
+| Redis key collisions | Verify `REDIS_KEY_PREFIX` is set and unique |
+| API rate limits | Poller must sleep ≥1s between MediaWiki requests |
+
+## Cloud VPS fallback
+
+If Toolforge limits are insufficient (e.g. dedicated PostgreSQL without ToolsDB), request a [Cloud VPS project](https://wikitech.wikimedia.org/wiki/Help:Cloud_VPS_project) and self-host MariaDB/Redis on instances. See `DESIGN.md` § Hosting.
