@@ -1,13 +1,19 @@
-# Toolforge / Heroku CNB: Node builds the Vue SPA, Python runs the API.
+# Toolforge / Heroku CNB build plan.
+# Node is auto-injected by Toolforge (installs Node binary).
+# Python installs API deps; inline step compiles the Vue SPA into backend/app/static/.
 # https://wikitech.wikimedia.org/wiki/Help:Toolforge/Building_container_images
 [_]
 schema-version = "0.2"
 
 [[io.buildpacks.group]]
-id = "heroku/nodejs"
+id = "heroku/python"
 
 [[io.buildpacks.group]]
-id = "heroku/python"
+id = "sentinel/build-frontend"
+
+  [io.buildpacks.group.script]
+  api = "0.10"
+  inline = "bash bin/build-frontend"
 
 [[io.buildpacks.group]]
 id = "heroku/procfile"

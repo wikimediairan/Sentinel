@@ -50,9 +50,10 @@ REDIS_URL=redis://redis.svc.tools.eqiad1.wikimedia.cloud:6379/0
 
 ## 2. Frontend build (automatic)
 
-The root `package.json` + `project.toml` tell Toolforge to run the Node buildpack
-before Python. During the image build, `heroku-postbuild` compiles the Vue app into
-`backend/app/static/` (gitignored — created at build time, not committed).
+Toolforge injects the Node buildpack (Node binary only). The root `package.json`
+`heroku-postbuild` hook does **not** run when there are no npm dependencies at the
+repo root. Instead, `project.toml` runs `bin/build-frontend` after `pip install` to
+compile the Vue app into `backend/app/static/` (gitignored — created at build time).
 
 Verify after deploy:
 

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT/frontend"
+npm ci --include=dev
+npm run build
+
+if [[ ! -f "$ROOT/backend/app/static/index.html" ]]; then
+  echo "ERROR: frontend build did not produce backend/app/static/index.html" >&2
+  exit 1
+fi
+
+echo "Frontend built successfully:"
+ls -la "$ROOT/backend/app/static/"
