@@ -1,0 +1,74 @@
+# Changelog
+
+All notable changes to Sentinel are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+_Nothing yet._
+
+## [0.1.0] - 2026-06-30
+
+First public release for [Toolforge](https://wikitech.wikimedia.org/wiki/Portal:Toolforge).
+
+### Added
+
+#### Core (Phase 1)
+
+- Wikimedia OAuth 2.0 login (`mwoauth-authonly`) with admin approval gate
+- Bookmark articles and users; dashboard with bookmark list and edit feed
+- Shared notes on bookmark targets
+- Admin panel for pending user approvals
+- Dark mode UI
+- FastAPI backend with Vue 3 SPA served from the same webservice
+
+#### Monitoring (Phase 2)
+
+- Collections — private and shared bookmark groups
+- Tags — label bookmarks; filter by tag in the sidebar
+- Bookmark drawer — notes, activity, and manage tabs
+- Live edit feed over WebSocket (`/api/feed/ws`)
+- Feed filters — bookmarked users, articles, or both
+- Diff preview modal (MediaWiki compare API, Redis-cached)
+- Background feed poller (`app.services.poller`) for Toolforge continuous jobs
+
+#### Admin & moderation (Phase 3)
+
+- Admin hub — user suspend/reinstate, flagged notes queue, audit log
+- Note flagging and threaded replies
+- Edit bookmarks — bookmark a specific wiki revision by ID
+
+#### Polish & i18n (Phase 4)
+
+- Settings page — default wiki preference for new bookmarks
+- Multi-wiki support — per-bookmark `wiki_url` and wiki picker
+- Table view toggle for bookmark list
+- Optional EventStreams listener (`EVENTSTREAMS_ENABLED`)
+- English and Persian (fa) locales with RTL support
+- Wikimedia Codex design system integration
+
+#### Tooling, deployment & polish
+
+- Docker Compose local stack (MariaDB, Redis, backend, frontend dev server)
+- Alembic migrations (`001`–`004`)
+- GitLab CI — backend pytest, frontend build artifact
+- Toolforge deploy guide (`deploy/toolforge.md`)
+- `bin/build-frontend` and `bin/migrate` helper scripts
+- Automatic database migrations on webservice startup
+- Site footer with attribution, source, Toolforge, and license links
+- Shared logo on login page and app header
+- 31 backend pytest tests
+
+### Changed
+
+- Login page spacing between feature list and OAuth button
+
+### Fixed
+
+- Toolforge frontend delivery by committing built static assets to the repository
+- OAuth login 500 when database tables were missing (migrations not applied)
+
+[Unreleased]: https://gitlab.wikimedia.org/toolforge-repos/sentinel/-/compare/v0.1.0...main
+[0.1.0]: https://gitlab.wikimedia.org/toolforge-repos/sentinel/-/tags/v0.1.0
