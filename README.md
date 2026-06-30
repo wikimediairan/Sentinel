@@ -102,6 +102,8 @@ automatically. See `deploy/toolforge.md`.
 
 ```
 sentinel/
+├── CHANGELOG.md        # Release history
+├── CONTRIBUTING.md     # How to contribute
 ├── DESIGN.md           # System design (WMCS-aware)
 ├── deploy/             # Toolforge deployment guide
 ├── backend/            # FastAPI + SQLAlchemy + Alembic
@@ -113,6 +115,10 @@ sentinel/
 ## API docs
 
 When the backend is running: http://localhost:8000/docs
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Release history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
