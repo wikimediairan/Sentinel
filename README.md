@@ -122,6 +122,10 @@ When the backend is running: http://localhost:8000/docs
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Release history is in [CHANGELOG.md](CHANGELOG.md).
 
+## Development
+
+Much of this codebase was written with the help of AI coding assistants. Every change is manually reviewed and tested by humans before it is merged or released.
+
 ## License
 
 GPLv3+ (recommended for Toolforge; see [right to fork policy](https://wikitech.wikimedia.org/wiki/Help:Toolforge/Right_to_fork_policy))
