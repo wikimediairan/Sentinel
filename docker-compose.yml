@@ -51,7 +51,7 @@ services:
       - ./backend:/app
     command: >
       sh -c "alembic upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --timeout-graceful-shutdown 10"
 
   frontend:
     image: node:22-alpine

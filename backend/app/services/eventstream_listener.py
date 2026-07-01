@@ -49,10 +49,14 @@ def _parse_stream_line(line: str) -> dict | None:
         return None
 
 
+_SHUTDOWN_TIMEOUT_SECONDS = 5.0
+
+
 class EventStreamListener:
     def __init__(self) -> None:
         self._task: asyncio.Task | None = None
         self._stop = asyncio.Event()
+        self._stream_response: httpx.Response | None = None
         self._user_watches: dict[tuple[str, str], set[str]] = {}
         self._article_watches: dict[tuple[str, str], set[str]] = {}
         self._article_title_watches: dict[tuple[str, str], set[str]] = {}
@@ -66,10 +70,25 @@ class EventStreamListener:
 
     async def stop(self) -> None:
         self._stop.set()
+        await self._close_active_stream()
         if self._task:
-            await self._task
+            self._task.cancel()
+            try:
+                await asyncio.wait_for(self._task, timeout=_SHUTDOWN_TIMEOUT_SECONDS)
+            except (asyncio.CancelledError, asyncio.TimeoutError):
+                pass
             self._task = None
             logger.info("EventStreams listener stopped")
+
+    async def _close_active_stream(self) -> None:
+        response = self._stream_response
+        if response is None:
+            return
+        self._stream_response = None
+        try:
+            await response.aclose()
+        except Exception:
+            pass
 
     async def _run_loop(self) -> None:
         settings = get_settings()
@@ -83,16 +102,21 @@ class EventStreamListener:
                 async with httpx.AsyncClient(timeout=None, headers=headers) as client:
                     async with client.stream("GET", settings.eventstreams_url) as response:
                         response.raise_for_status()
+                        self._stream_response = response
                         logger.info("EventStreams connected (%s)", response.status_code)
-                        async for line in response.aiter_lines():
-                            if self._stop.is_set():
-                                break
-                            event = _parse_stream_line(line)
-                            if event is None:
-                                continue
-                            await self._handle_event(event)
-                            if time.monotonic() - self._cache_at > 300:
-                                await self._refresh_watch_cache()
+                        try:
+                            async for line in response.aiter_lines():
+                                if self._stop.is_set():
+                                    break
+                                event = _parse_stream_line(line)
+                                if event is None:
+                                    continue
+                                await self._handle_event(event)
+                                if time.monotonic() - self._cache_at > 300:
+                                    await self._refresh_watch_cache()
+                        finally:
+                            if self._stream_response is response:
+                                self._stream_response = None
             except asyncio.CancelledError:
                 raise
             except Exception as exc:

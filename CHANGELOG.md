@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - EventStreams listener logs expected server disconnects at info level instead of error tracebacks
+- Background tasks (EventStreams, feed poller) shut down promptly on uvicorn `--reload` instead of hanging on "Waiting for background tasks to complete"
 
 ## [0.2.0] - 2026-07-01
 

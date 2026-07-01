@@ -14,6 +14,8 @@ from app.services.redis_client import get_redis, prefixed_key
 
 logger = logging.getLogger(__name__)
 
+_SHUTDOWN_TIMEOUT_SECONDS = 5.0
+
 
 def _last_revid_key(wiki_url: str, kind: str, target_id: str) -> str:
     return prefixed_key(f"poll:lastrevid:{wiki_url}:{kind}:{target_id}")
@@ -38,11 +40,21 @@ class FeedPoller:
     async def stop(self) -> None:
         self._stop.set()
         if self._task:
-            await self._task
+            self._task.cancel()
+            try:
+                await asyncio.wait_for(self._task, timeout=_SHUTDOWN_TIMEOUT_SECONDS)
+            except (asyncio.CancelledError, asyncio.TimeoutError):
+                pass
             self._task = None
             logger.info("Feed poller stopped")
 
     async def _run_loop(self) -> None:
+        try:
+            await self._run_loop_body()
+        except asyncio.CancelledError:
+            raise
+
+    async def _run_loop_body(self) -> None:
         while not self._stop.is_set():
             try:
                 await self.poll_once()
