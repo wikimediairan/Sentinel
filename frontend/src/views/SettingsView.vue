@@ -66,6 +66,7 @@ async function save() {
     wikiUrl.value = updated.wiki_url;
     if (auth.user) {
       auth.user.wiki_url = updated.wiki_url;
+      auth.user.locale = updated.locale;
     }
     toast.success(t("settings.saved"));
   } catch (e) {

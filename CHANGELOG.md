@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Locale source moved from TypeScript (`en.ts`/`fa.ts`) to JSON for translatewiki export
 - Settings language list driven by available locale files
 - Backend accepts any BCP 47-style locale code (not only `en`/`fa`)
+- Widen `users.locale` column to 16 characters (supports codes like `be-tarask`)
 
 ## [0.1.0] - 2026-06-30
 

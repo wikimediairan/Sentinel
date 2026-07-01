@@ -27,7 +27,7 @@ class User(Base):
     wikimedia_id: Mapped[int] = mapped_column(Integer, unique=True, index=True)
     username: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     wiki_url: Mapped[str] = mapped_column(String(512), default="https://fa.wikipedia.org")
-    locale: Mapped[str] = mapped_column(String(8), default="en")
+    locale: Mapped[str] = mapped_column(String(16), default="en")
     email: Mapped[str | None] = mapped_column(String(255), nullable=True)
     role: Mapped[UserRole] = mapped_column(Enum(UserRole), default=UserRole.user)
     status: Mapped[UserStatus] = mapped_column(Enum(UserStatus), default=UserStatus.pending_approval)

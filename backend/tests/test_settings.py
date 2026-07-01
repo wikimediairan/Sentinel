@@ -29,6 +29,19 @@ async def test_update_locale_only(user_client):
 
 
 @pytest.mark.asyncio
+async def test_update_translatewiki_locale_code(user_client):
+    response = await user_client.patch("/api/settings", json={"locale": "be-tarask"})
+    assert response.status_code == 200
+    assert response.json()["locale"] == "be-tarask"
+
+
+@pytest.mark.asyncio
+async def test_reject_locale_too_long(user_client):
+    response = await user_client.patch("/api/settings", json={"locale": "en-LatinAmericaExtra"})
+    assert response.status_code == 422
+
+
+@pytest.mark.asyncio
 async def test_reject_empty_settings_update(user_client):
     response = await user_client.patch("/api/settings", json={})
     assert response.status_code == 400
