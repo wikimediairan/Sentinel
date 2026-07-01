@@ -994,14 +994,21 @@ html[dir="rtl"] .sentinel-drawer-backdrop {
   width: 100%;
   max-width: 28rem;
   height: 100%;
-  background-color: var(--background-color-base);
+  background-color: var(--sentinel-bg);
   box-shadow: -4px 0 24px color-mix(in srgb, #000 15%, transparent);
+  isolation: isolate;
+}
+
+.sentinel-drawer__header,
+.sentinel-drawer__body,
+.sentinel-drawer__footer {
+  background-color: var(--sentinel-bg);
 }
 
 .sentinel-drawer__header {
   flex-shrink: 0;
   padding: 1rem;
-  border-bottom: 1px solid var(--border-color-subtle);
+  border-bottom: 1px solid var(--sentinel-border);
 }
 
 .sentinel-drawer__body {
@@ -1011,13 +1018,22 @@ html[dir="rtl"] .sentinel-drawer-backdrop {
   padding: 1rem;
 }
 
+.sentinel-drawer__body .cdx-tabs {
+  background-color: var(--sentinel-bg);
+}
+
+.sentinel-drawer__body .cdx-tabs--framed > .cdx-tabs__header {
+  background-color: var(--background-color-interactive-subtle, #eaecf0);
+  border-radius: 2px 2px 0 0;
+}
+
 .sentinel-drawer__footer {
   flex-shrink: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   padding: 0.75rem 1rem;
-  border-top: 1px solid var(--border-color-subtle);
+  border-top: 1px solid var(--sentinel-border);
 }
 
 /* Diff iframe */
