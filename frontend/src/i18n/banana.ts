@@ -16,28 +16,29 @@ export function flattenMessages(tree: MessageTree, prefix = ""): Record<string, 
   return flat;
 }
 
-export function createBanana(locale: string, tree: MessageTree): Banana {
+export type BananaBundle = {
+  banana: Banana;
+  keys: Set<string>;
+};
+
+export function createBanana(locale: string, tree: MessageTree): BananaBundle {
+  const flat = flattenMessages(tree);
   const banana = new Banana(locale);
-  banana.load(flattenMessages(tree));
-  return banana;
+  banana.load(flat);
+  return { banana, keys: new Set(Object.keys(flat)) };
 }
 
 export function formatBananaMessage(
-  banana: Banana,
+  bundle: BananaBundle,
   key: string,
   params?: (string | number)[],
 ): string {
   if (!params?.length) {
-    return banana.i18n(key);
+    return bundle.banana.i18n(key);
   }
-  return banana.i18n(key, ...params.map(String));
+  return bundle.banana.i18n(key, ...params.map(String));
 }
 
-export function hasBananaMessage(banana: Banana, key: string): boolean {
-  try {
-    banana.getMessage(key);
-    return true;
-  } catch {
-    return false;
-  }
+export function hasBananaMessage(bundle: BananaBundle, key: string): boolean {
+  return bundle.keys.has(key);
 }

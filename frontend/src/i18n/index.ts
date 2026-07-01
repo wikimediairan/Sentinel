@@ -1,8 +1,13 @@
-import Banana from "banana-i18n";
 import { createI18n, type Composer } from "vue-i18n";
 
 import { loadCodexStyles } from "@/codex/styles";
-import { createBanana, flattenMessages, formatBananaMessage, hasBananaMessage } from "./banana";
+import {
+  createBanana,
+  flattenMessages,
+  formatBananaMessage,
+  hasBananaMessage,
+  type BananaBundle,
+} from "./banana";
 
 type MessageTree = Record<string, unknown>;
 
@@ -32,7 +37,7 @@ function loadLocaleTrees(): Record<string, MessageTree> {
 const localeTrees = loadLocaleTrees();
 export const availableLocales = Object.keys(localeTrees).sort();
 
-const bananas: Record<string, Banana> = {};
+const bananas: Record<string, BananaBundle> = {};
 const vueMessages: Record<string, MessageTree> = {};
 
 for (const [code, tree] of Object.entries(localeTrees)) {
@@ -109,10 +114,10 @@ function normalizeParams(args: unknown[]): (string | number)[] | undefined {
 
 export function translate(key: string, ...args: unknown[]): string {
   const locale = currentLocale();
-  const banana = bananas[locale] ?? bananas[SOURCE_LOCALE];
+  const bundle = bananas[locale] ?? bananas[SOURCE_LOCALE];
   const params = normalizeParams(args);
-  if (banana && hasBananaMessage(banana, key)) {
-    return formatBananaMessage(banana, key, params);
+  if (bundle && hasBananaMessage(bundle, key)) {
+    return formatBananaMessage(bundle, key, params);
   }
   const fallback = bananas[SOURCE_LOCALE];
   if (fallback && hasBananaMessage(fallback, key)) {
@@ -125,8 +130,8 @@ const globalComposer = composer();
 const originalT = globalComposer.t.bind(globalComposer);
 globalComposer.t = ((key: string, ...args: unknown[]) => {
   const locale = currentLocale();
-  const banana = bananas[locale] ?? bananas[SOURCE_LOCALE];
-  if (banana && hasBananaMessage(banana, key)) {
+  const bundle = bananas[locale] ?? bananas[SOURCE_LOCALE];
+  if (bundle && hasBananaMessage(bundle, key)) {
     return translate(key, ...args);
   }
   if (args.length === 0) return originalT(key);
@@ -142,8 +147,8 @@ export function setAppLocale(locale: AppLocale): void {
 
 export function localeLabel(code: string): string {
   const key = `settings.lang.${code}`;
-  const sourceBanana = bananas[SOURCE_LOCALE];
-  if (sourceBanana && hasBananaMessage(sourceBanana, key)) {
+  const sourceBundle = bananas[SOURCE_LOCALE];
+  if (sourceBundle && hasBananaMessage(sourceBundle, key)) {
     return translate(key);
   }
   try {
