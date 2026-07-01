@@ -42,7 +42,7 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     settings = get_settings()
-    app = FastAPI(title="Sentinel", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="Sentinel", version="0.2.0", lifespan=lifespan)
 
     app.add_middleware(
         CORSMiddleware,

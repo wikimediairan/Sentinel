@@ -7,18 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-07-01
+
+translatewiki.net integration and JSON-based i18n.
+
 ### Added
 
 - translatewiki.net compatibility: JSON locale files (`en.json`, `qqq.json`, `fa.json`)
 - banana-i18n for MediaWiki message syntax (`$1`, `{{PLURAL}}`)
 - `scripts/i18n-check.mjs` CI validation for en/qqq parity
+- Alembic migration `005` — widen `users.locale` to 16 characters
 
 ### Changed
 
 - Locale source moved from TypeScript (`en.ts`/`fa.ts`) to JSON for translatewiki export
 - Settings language list driven by available locale files
 - Backend accepts any BCP 47-style locale code (not only `en`/`fa`)
-- Widen `users.locale` column to 16 characters (supports codes like `be-tarask`)
+- Footer refactored for translatewiki-friendly strings (no `i18n-t` slots)
+- Codex i18n bridge uses `translate()` for banana message formatting
+
+### Fixed
+
+- banana-i18n message key detection for vue-i18n fallback
+- Settings store `locale` sync after save
+- Locale codes longer than 8 characters (e.g. `be-tarask`) no longer fail on DB save
 
 ## [0.1.0] - 2026-06-30
 
@@ -81,5 +93,6 @@ First public release for [Toolforge](https://wikitech.wikimedia.org/wiki/Portal:
 - Toolforge frontend delivery by committing built static assets to the repository
 - OAuth login 500 when database tables were missing (migrations not applied)
 
-[Unreleased]: https://gitlab.wikimedia.org/toolforge-repos/sentinel/-/compare/v0.1.0...main
+[Unreleased]: https://gitlab.wikimedia.org/toolforge-repos/sentinel/-/compare/v0.2.0...main
+[0.2.0]: https://gitlab.wikimedia.org/toolforge-repos/sentinel/-/compare/v0.1.0...v0.2.0
 [0.1.0]: https://gitlab.wikimedia.org/toolforge-repos/sentinel/-/tags/v0.1.0
