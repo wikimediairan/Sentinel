@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 
 import { api, type WikiOption } from "@/api/client";
-import { i18n, setAppLocale, type AppLocale } from "@/i18n";
+import { availableLocales, currentLocale, localeLabel, setAppLocale, type AppLocale } from "@/i18n";
 import { useAuthStore } from "@/stores/auth";
 import { useToastStore } from "@/stores/toast";
 
@@ -11,16 +11,18 @@ const auth = useAuthStore();
 const toast = useToastStore();
 const { t } = useI18n();
 
-const locale = ref<AppLocale>(i18n.global.locale.value as AppLocale);
+const locale = ref<AppLocale>(currentLocale());
 const wikiUrl = ref("");
 const supportedWikis = ref<WikiOption[]>([]);
 const loading = ref(true);
 const saving = ref(false);
 
-const localeOptions = computed(() => [
-  { label: t("settings.langEn"), value: "en" },
-  { label: t("settings.langFa"), value: "fa" },
-]);
+const localeOptions = computed(() =>
+  availableLocales.map((code) => ({
+    label: localeLabel(code),
+    value: code,
+  })),
+);
 
 const wikiOptions = computed(() =>
   supportedWikis.value.map((wiki) => ({
@@ -46,7 +48,7 @@ async function load() {
     const settings = await api.getSettings();
     wikiUrl.value = settings.wiki_url;
     supportedWikis.value = settings.supported_wikis;
-    if (settings.locale === "en" || settings.locale === "fa") {
+    if (availableLocales.includes(settings.locale)) {
       locale.value = settings.locale;
       setAppLocale(settings.locale);
     }

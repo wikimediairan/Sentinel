@@ -148,7 +148,7 @@ export const api = {
   me: () => request<User>("/auth/me"),
   pendingStatus: () => request<PendingStatus>("/auth/pending-status"),
   getSettings: () => request<UserSettings>("/settings"),
-  updateSettings: (data: { wiki_url?: string; locale?: "en" | "fa" }) =>
+  updateSettings: (data: { wiki_url?: string; locale?: string }) =>
     request<UserSettings>("/settings", {
       method: "PATCH",
       body: JSON.stringify(data),

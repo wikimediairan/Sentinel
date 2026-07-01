@@ -7,7 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+
+- translatewiki.net compatibility: JSON locale files (`en.json`, `qqq.json`, `fa.json`)
+- banana-i18n for MediaWiki message syntax (`$1`, `{{PLURAL}}`)
+- `scripts/i18n-check.mjs` CI validation for en/qqq parity
+
+### Changed
+
+- Locale source moved from TypeScript (`en.ts`/`fa.ts`) to JSON for translatewiki export
+- Settings language list driven by available locale files
+- Backend accepts any BCP 47-style locale code (not only `en`/`fa`)
 
 ## [0.1.0] - 2026-06-30
 

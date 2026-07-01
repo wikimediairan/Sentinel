@@ -1,6 +1,6 @@
 import type { I18nFunction, I18nMessageKey } from "@wikimedia/codex";
 
-import { i18n } from "@/i18n";
+import { translate } from "@/i18n";
 
 /** Maps Codex message keys to vue-i18n paths under `codex.*`. */
 const CODEX_I18N_KEYS: Partial<Record<I18nMessageKey, string>> = {
@@ -36,7 +36,7 @@ export const codexI18nFunction: I18nFunction = (messageKey, ...params) => {
   const i18nKey = CODEX_I18N_KEYS[messageKey];
   if (!i18nKey) return null;
   if (params.length === 0) {
-    return i18n.global.t(i18nKey);
+    return translate(i18nKey);
   }
-  return i18n.global.t(i18nKey, params as [string, ...string[]]);
+  return translate(i18nKey, ...(params as [string, ...string[]]));
 };

@@ -57,10 +57,11 @@ No Tailwind or custom dark mode — matches Vector/Wikimedia tool conventions.
 
 ## Internationalization
 
-- **English** (default) and **Persian (fa)** via [vue-i18n](https://vue-i18n.intlify.dev/)
+- **English** (default) plus community translations via [translatewiki.net](https://translatewiki.net/)
+- [vue-i18n](https://vue-i18n.intlify.dev/) + [banana-i18n](https://github.com/wikimedia/banana-i18n) for MediaWiki message syntax
 - Switch language in **Settings** — preference stored in `localStorage` (`sentinel-locale`)
-- Persian enables **RTL** layout (`dir="rtl"`, `lang="fa"`)
-- Locale files: `frontend/src/i18n/locales/en.ts`, `fa.ts`
+- RTL locales (e.g. Persian) enable `dir="rtl"` automatically
+- Locale files: `frontend/src/i18n/locales/*.json` (`en.json` + `qqq.json` maintained by developers)
 
 ## Phase 3 features (admin)
 

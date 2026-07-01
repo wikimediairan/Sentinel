@@ -15,24 +15,16 @@ const LINKS = {
   <footer class="sentinel-footer">
     <div class="sentinel-footer__inner">
       <p class="sentinel-footer__line">
-        <i18n-t keypath="footer.attribution" tag="span">
-          <template #arian>
-            <a :href="LINKS.author" target="_blank" rel="noopener noreferrer">Arian</a>
-          </template>
-          <template #gitlab>
-            <a :href="LINKS.gitlab" target="_blank" rel="noopener noreferrer">{{ t("footer.gitlab") }}</a>
-          </template>
-          <template #toolforge>
-            <a :href="LINKS.toolforge" target="_blank" rel="noopener noreferrer">{{ t("footer.toolforge") }}</a>
-          </template>
-        </i18n-t>
+        {{ t("footer.createdWith") }}
+        <a :href="LINKS.author" target="_blank" rel="noopener noreferrer">Arian</a>
+        –
+        <a :href="LINKS.gitlab" target="_blank" rel="noopener noreferrer">{{ t("footer.gitlab") }}</a>
+        –
+        <a :href="LINKS.toolforge" target="_blank" rel="noopener noreferrer">{{ t("footer.toolforge") }}</a>
       </p>
       <p class="sentinel-footer__line">
-        <i18n-t keypath="footer.license" tag="span">
-          <template #license>
-            <a :href="LINKS.license" target="_blank" rel="noopener noreferrer">{{ t("footer.licenseName") }}</a>
-          </template>
-        </i18n-t>
+        {{ t("footer.licensePrefix") }}
+        <a :href="LINKS.license" target="_blank" rel="noopener noreferrer">{{ t("footer.licenseName") }}</a>
       </p>
     </div>
   </footer>

@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build:frontend": "npm run build -w sentinel-frontend",
+    "check:i18n": "node scripts/i18n-check.mjs",
     "heroku-postbuild": "npm run build:frontend"
   }
 }
