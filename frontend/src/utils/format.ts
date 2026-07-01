@@ -1,21 +1,19 @@
-import { i18n } from "@/i18n";
+import { translate } from "@/i18n";
 
 export function formatRelativeTime(timestamp: string): string {
   const date = new Date(timestamp);
   if (Number.isNaN(date.getTime())) return timestamp;
-
-  const t = i18n.global.t;
   const diffMs = Date.now() - date.getTime();
   const mins = Math.floor(diffMs / 60_000);
 
-  if (mins < 1) return t("time.justNow");
-  if (mins < 60) return t("time.minutesAgo", { n: mins });
+  if (mins < 1) return translate("time.justNow");
+  if (mins < 60) return translate("time.minutesAgo", mins);
 
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return t("time.hoursAgo", { n: hours });
+  if (hours < 24) return translate("time.hoursAgo", hours);
 
   const days = Math.floor(hours / 24);
-  if (days < 7) return t("time.daysAgo", { n: days });
+  if (days < 7) return translate("time.daysAgo", days);
 
   return date.toLocaleString(undefined, {
     month: "short",

@@ -25,6 +25,12 @@ backend:test:
   script:
     - pytest -v --tb=short
 
+frontend:i18n:
+  image: node:22-bookworm-slim
+  stage: test
+  script:
+    - node scripts/i18n-check.mjs
+
 frontend:build:
   image: node:22-bookworm-slim
   stage: build

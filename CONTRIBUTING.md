@@ -17,7 +17,7 @@ Follow the [Wikimedia Universal Code of Conduct](https://meta.wikimedia.org/wiki
 
 - **Bug reports & feature requests** — file a task on [Phabricator](https://phabricator.wikimedia.org/) (include steps to reproduce, expected vs actual behaviour, and browser/environment for UI bugs).
 - **Code** — open a merge request on [Wikimedia GitLab](https://gitlab.wikimedia.org/toolforge-repos/sentinel); the default MR template is pre-filled when you create one.
-- **Translations** — Persian (`fa`) and English (`en`) are maintained; new locales are welcome if you can keep them updated.
+- **Translations** — English source in `en.json`; other languages via [translatewiki.net](https://translatewiki.net/) after onboarding.
 
 ## Development setup
 
@@ -84,8 +84,10 @@ Frontend tests are not yet set up; manual smoke-testing of changed views is appr
 - Code lives under `frontend/src/`.
 - Use [Wikimedia Codex](https://doc.wikimedia.org/codex/latest/) components and tokens — avoid ad-hoc CSS frameworks.
 - Layout helpers belong in `frontend/src/assets/sentinel.css`.
-- **Every user-facing string** must be added to `frontend/src/i18n/locales/en.ts` and translated in `fa.ts`.
-- Persian locale enables RTL (`dir="rtl"`); check both directions when changing layout.
+- **Every user-facing string** must be added to `frontend/src/i18n/locales/en.json` with documentation in `qqq.json`.
+- Use MediaWiki message syntax (`$1`, `{{PLURAL:$1|…}}`) — formatted via banana-i18n.
+- RTL locales (e.g. Persian) set `dir="rtl"` automatically; check both directions when changing layout.
+- Do not edit non-English JSON files by hand after translatewiki onboarding — merge bot MRs instead.
 
 ### Database migrations
 
@@ -119,7 +121,7 @@ Use the template at `.gitlab/merge_request_templates/Default.md` (GitLab fills i
 1. **Branch** from `main` with a short descriptive name (`fix/login-spacing`, `feat/tag-filter`).
 2. **Scope** — one logical change per MR when possible.
 3. **Tests** — add or update pytest coverage for backend behaviour changes.
-4. **i18n** — update both `en.ts` and `fa.ts` for any new UI copy.
+4. **i18n** — update `en.json` and `qqq.json`; run `node scripts/i18n-check.mjs`.
 5. **Changelog** — add a bullet under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md) for user-visible changes.
 6. **Description** — explain what changed and why; link related Phabricator/GitLab issues if any.
 

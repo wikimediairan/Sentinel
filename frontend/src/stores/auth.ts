@@ -2,7 +2,7 @@ import { defineStore } from "pinia";
 import { ref } from "vue";
 
 import { api, type User } from "@/api/client";
-import { i18n, setAppLocale, type AppLocale } from "@/i18n";
+import { availableLocales, setAppLocale, translate } from "@/i18n";
 
 export const useAuthStore = defineStore("auth", () => {
   const user = ref<User | null>(null);
@@ -17,12 +17,12 @@ export const useAuthStore = defineStore("auth", () => {
     error.value = null;
     try {
       user.value = await api.me();
-      if (user.value?.status === "active" && (user.value.locale === "en" || user.value.locale === "fa")) {
-        setAppLocale(user.value.locale as AppLocale);
+      if (user.value?.status === "active" && availableLocales.includes(user.value.locale)) {
+        setAppLocale(user.value.locale);
       }
     } catch (e) {
       user.value = null;
-      error.value = e instanceof Error ? e.message : i18n.global.t("errors.authFailed");
+      error.value = e instanceof Error ? e.message : translate("errors.authFailed");
     } finally {
       loading.value = false;
       initialized.value = true;
