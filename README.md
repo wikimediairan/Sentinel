@@ -35,7 +35,7 @@ Local dev runs the poller inside the backend process (`FEED_POLLER_ENABLED=true`
 - **Settings** (`/settings`) — default wiki preference for new bookmarks
 - **Multi-wiki** — pick wiki when adding bookmarks; per-bookmark `wiki_url` supported
 - **Table view** — toggle bookmark list layout on the dashboard
-- **EventStreams** — optional Wikimedia SSE listener (`EVENTSTREAMS_ENABLED=true`); uses `stream.wikimedia.org` only
+- **EventStreams** — optional Wikimedia SSE listener (`EVENTSTREAMS_ENABLED=true`); uses `stream.wikimedia.org` only. The server closes long-lived connections periodically; Sentinel reconnects automatically (info-level log, not an error).
 
 ```bash
 # Smoke-test the stream (from backend/)

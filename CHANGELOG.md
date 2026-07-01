@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- EventStreams listener logs expected server disconnects at info level instead of error tracebacks
+
 ## [0.2.0] - 2026-07-01
 
 translatewiki.net integration and JSON-based i18n.
