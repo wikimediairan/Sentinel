@@ -15,16 +15,16 @@
 ssh login.toolforge.org
 become sentinel
 
-toolforge envvars set WIKIMEDIA_OAUTH_CLIENT_ID "..."
-toolforge envvars set WIKIMEDIA_OAUTH_CLIENT_SECRET "..."
-toolforge envvars set SECRET_KEY "$(openssl rand -hex 32)"
-toolforge envvars set TOKEN_ENCRYPTION_KEY "$(python3 -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
-toolforge envvars set INITIAL_ADMIN_USERNAME "YourWikiUsername"
-toolforge envvars set REDIS_KEY_PREFIX "$(openssl rand -base64 32)"
-toolforge envvars set USER_AGENT "Sentinel/0.1 (https://sentinel.toolforge.org; your@email.org)"
-toolforge envvars set FRONTEND_URL "https://sentinel.toolforge.org"
-toolforge envvars set WIKIMEDIA_OAUTH_REDIRECT_URI "https://sentinel.toolforge.org/api/auth/oauth/callback"
-toolforge envvars set DEFAULT_WIKI_URL "https://fa.wikipedia.org"
+toolforge envvars create WIKIMEDIA_OAUTH_CLIENT_ID "..."
+toolforge envvars create WIKIMEDIA_OAUTH_CLIENT_SECRET "..."
+toolforge envvars create SECRET_KEY "$(openssl rand -hex 32)"
+toolforge envvars create TOKEN_ENCRYPTION_KEY "$(python3 -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
+toolforge envvars create INITIAL_ADMIN_USERNAME "YourWikiUsername"
+toolforge envvars create REDIS_KEY_PREFIX "$(openssl rand -base64 32)"
+toolforge envvars create USER_AGENT "Sentinel/0.1 (https://sentinel.toolforge.org; your@email.org)"
+toolforge envvars create FRONTEND_URL "https://sentinel.toolforge.org"
+toolforge envvars create WIKIMEDIA_OAUTH_REDIRECT_URI "https://sentinel.toolforge.org/api/auth/oauth/callback"
+toolforge envvars create DEFAULT_WIKI_URL "https://fa.wikipedia.org"
 ```
 
 `DATABASE_URL` is set automatically for ToolsDB via `TOOL_TOOLSDB_*` env vars in some contexts; for explicit config:
@@ -130,8 +130,8 @@ SHOW TABLES;
 The webservice and the poller must not both poll MediaWiki in production. Disable the in-process poller on the webservice:
 
 ```bash
-toolforge envvars set FEED_POLLER_ENABLED "false"
-toolforge envvars set FEED_POLL_INTERVAL_SECONDS "60"
+toolforge envvars create FEED_POLLER_ENABLED "false"
+toolforge envvars create FEED_POLL_INTERVAL_SECONDS "60"
 ```
 
 Then start a continuous job (from the backend directory in the built image):

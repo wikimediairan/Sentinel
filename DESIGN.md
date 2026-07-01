@@ -415,7 +415,7 @@ Register consumer: [Meta-Wiki OAuth registration](https://meta.wikimedia.org/wik
 1. Create tool account at [toolsadmin](https://toolsadmin.wikimedia.org/)
 2. Create GitLab repo under `toolforge-repos/sentinel`
 3. Register OAuth consumer with Toolforge callback URL
-4. Set env vars: `toolforge envvars set WIKIMEDIA_OAUTH_CLIENT_ID ...` (etc.)
+4. Set env vars: `toolforge envvars create WIKIMEDIA_OAUTH_CLIENT_ID ...` (etc.)
 5. Create ToolsDB schema: `sql tools` → run migrations
 6. Generate Redis key prefix: `openssl rand -base64 32` → `REDIS_KEY_PREFIX`
 7. Build: `toolforge build start https://gitlab.wikimedia.org/toolforge-repos/sentinel.git`
