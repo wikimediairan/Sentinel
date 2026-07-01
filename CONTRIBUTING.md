@@ -15,12 +15,9 @@ Follow the [Wikimedia Universal Code of Conduct](https://meta.wikimedia.org/wiki
 
 ## Ways to contribute
 
-- **Bug reports** — describe steps to reproduce, expected vs actual behaviour, and browser/environment if relevant.
-- **Feature requests** — explain the patroller workflow you are trying to support; check DESIGN.md for planned scope first.
-- **Code** — bug fixes, tests, UI polish, translations, and documentation improvements.
+- **Bug reports & feature requests** — file a task on [Phabricator](https://phabricator.wikimedia.org/) (include steps to reproduce, expected vs actual behaviour, and browser/environment for UI bugs).
+- **Code** — open a merge request on [Wikimedia GitLab](https://gitlab.wikimedia.org/toolforge-repos/sentinel); the default MR template is pre-filled when you create one.
 - **Translations** — Persian (`fa`) and English (`en`) are maintained; new locales are welcome if you can keep them updated.
-
-Report issues and open merge requests on [Wikimedia GitLab](https://gitlab.wikimedia.org/toolforge-repos/sentinel).
 
 ## Development setup
 
@@ -116,6 +113,8 @@ git add backend/app/static
 Or use `bash bin/build-frontend`.
 
 ## Merge request guidelines
+
+Use the template at `.gitlab/merge_request_templates/Default.md` (GitLab fills it in automatically). Link the Phabricator task in the summary.
 
 1. **Branch** from `main` with a short descriptive name (`fix/login-spacing`, `feat/tag-filter`).
 2. **Scope** — one logical change per MR when possible.

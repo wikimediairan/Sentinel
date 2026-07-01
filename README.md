@@ -102,6 +102,7 @@ automatically. See `deploy/toolforge.md`.
 
 ```
 sentinel/
+├── .gitlab/            # Merge request template
 ├── CHANGELOG.md        # Release history
 ├── CONTRIBUTING.md     # How to contribute
 ├── DESIGN.md           # System design (WMCS-aware)
