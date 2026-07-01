@@ -9,6 +9,7 @@ import time
 from collections import defaultdict
 from urllib.parse import urlparse
 
+import httpcore
 import httpx
 from sqlalchemy import select
 
@@ -22,6 +23,11 @@ from app.services.feed_poller import _last_revid_key, _notify_channel
 from app.services.redis_client import get_redis
 
 logger = logging.getLogger(__name__)
+
+
+def _is_expected_stream_disconnect(exc: BaseException) -> bool:
+    """Wikimedia EventStreams closes idle connections; clients must reconnect."""
+    return isinstance(exc, (httpx.RemoteProtocolError, httpcore.RemoteProtocolError))
 
 
 def _domain_from_wiki_url(wiki_url: str) -> str:
@@ -89,8 +95,11 @@ class EventStreamListener:
                                 await self._refresh_watch_cache()
             except asyncio.CancelledError:
                 raise
-            except Exception:
-                logger.exception("EventStreams connection error; reconnecting in 10s")
+            except Exception as exc:
+                if _is_expected_stream_disconnect(exc):
+                    logger.info("EventStreams disconnected (server closed stream); reconnecting in 10s")
+                else:
+                    logger.exception("EventStreams connection error; reconnecting in 10s")
                 try:
                     await asyncio.wait_for(self._stop.wait(), timeout=10.0)
                 except asyncio.TimeoutError:
