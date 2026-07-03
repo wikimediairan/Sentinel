@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-07-03
+
+Stability fixes for Toolforge and local development.
+
+### Changed
+
+- README documents AI-assisted development with human review
+
 ### Fixed
 
 - EventStreams listener logs expected server disconnects at info level instead of error tracebacks
@@ -99,6 +107,7 @@ First public release for [Toolforge](https://wikitech.wikimedia.org/wiki/Portal:
 - Toolforge frontend delivery by committing built static assets to the repository
 - OAuth login 500 when database tables were missing (migrations not applied)
 
-[Unreleased]: https://gitlab.wikimedia.org/toolforge-repos/sentinel/-/compare/v0.2.0...main
+[Unreleased]: https://gitlab.wikimedia.org/toolforge-repos/sentinel/-/compare/v0.2.1...main
+[0.2.1]: https://gitlab.wikimedia.org/toolforge-repos/sentinel/-/compare/v0.2.0...v0.2.1
 [0.2.0]: https://gitlab.wikimedia.org/toolforge-repos/sentinel/-/compare/v0.1.0...v0.2.0
 [0.1.0]: https://gitlab.wikimedia.org/toolforge-repos/sentinel/-/tags/v0.1.0
