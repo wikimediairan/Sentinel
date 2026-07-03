@@ -156,6 +156,7 @@ The poller writes new edits to Redis; connected dashboard clients receive them o
 | `/` returns 404, `/health` OK | Frontend not built — check `/health` for `"frontend": "missing"`; rebuild after pushing `project.toml` + root `package.json` |
 | `Table '…users' doesn't exist` on login | Migrations not applied — redeploy (auto-migrate on start) or run `toolforge jobs run --command migrate` |
 | DB connection failed | Confirm ToolsDB database exists; check `DATABASE_URL` credentials |
+| 500 after idle / `TCPTransport closed` | ToolsDB drops idle connections; ensure latest deploy (pool recycle 180s). Optional: `toolforge envvars create DB_POOL_RECYCLE_SECONDS "120"` |
 | Redis key collisions | Verify `REDIS_KEY_PREFIX` is set and unique |
 | API rate limits | Poller must sleep ≥1s between MediaWiki requests |
 

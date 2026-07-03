@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     user_agent: str = "Sentinel/0.1 (dev; contact@localhost)"
 
     database_url: str = "mysql+aiomysql://sentinel:sentinel@localhost:3306/sentinel"
+    # ToolsDB closes idle connections; recycle pooled connections before that happens.
+    db_pool_recycle_seconds: int = 180
     redis_url: str = "redis://localhost:6379/0"
     redis_key_prefix: str = "sentinel:"
 
