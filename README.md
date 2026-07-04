@@ -1,8 +1,10 @@
 # Sentinel
 
-Centralized Wikipedia monitoring and bookmarking tool for FaWiki patrollers. Complements RTRC with curated watchlists, shared notes, and admin-gated community access.
+Centralized Wikipedia monitoring and bookmarking for patrollers. Complements [RTRC](https://meta.wikimedia.org/wiki/User:Krinkle/Tools/Real-Time_Recent_Changes) with curated watchlists, shared notes, collections, and admin-gated community access.
 
-**Hosting target:** [Toolforge](https://wikitech.wikimedia.org/wiki/Portal:Toolforge) (see `deploy/toolforge.md`)
+Sentinel is built for **all Wikimedia projects and languages**. The live deployment at [sentinel.toolforge.org](https://sentinel.toolforge.org) currently serves the Persian Wikipedia patroller community, but the stack is multi-wiki and [translatewiki.net](https://translatewiki.net/)-ready by design.
+
+**Hosting:** [Toolforge](https://wikitech.wikimedia.org/wiki/Portal:Toolforge) — see [`deploy/toolforge.md`](deploy/toolforge.md)
 
 ## Quick start (local)
 
@@ -19,56 +21,56 @@ cd frontend && npm install && npm run dev
 
 Open http://localhost:5173
 
-## Phase 2 features (monitoring)
+## Features
 
-- **Collections** — group bookmarks into private or shared collections
-- **Tags** — label bookmarks; filter the list by tag in the sidebar
-- **Bookmark drawer** — notes, activity, and manage tabs (tags + collections)
-- **Live feed** — WebSocket push when the poller finds new edits (`/api/feed/ws`)
-- **Feed filters** — show edits from bookmarked users, articles, or both
+### Bookmarks & monitoring
+
+- Bookmark **users**, **articles**, and specific **revisions**
+- **Collections** — private or shared bookmark groups
+- **Tags** — label and filter bookmarks from the sidebar
+- **Bookmark drawer** — notes, activity, and manage tabs
+- **Live feed** — WebSocket push when new edits are found (`/api/feed/ws`)
+- **Feed filters** — bookmarked users, articles, or both
 - **Diff preview** — in-app diff modal (MediaWiki compare API, Redis-cached)
+- **EventStreams** — optional Wikimedia SSE listener (`EVENTSTREAMS_ENABLED=true`); reconnects automatically when the server closes idle streams
 
 Local dev runs the poller inside the backend process (`FEED_POLLER_ENABLED=true` in `.env`). On Toolforge, use a [continuous job](deploy/toolforge.md) and set `FEED_POLLER_ENABLED=false` on the webservice.
 
-## Phase 4 features (polish)
-
-- **Settings** (`/settings`) — default wiki preference for new bookmarks
-- **Multi-wiki** — pick wiki when adding bookmarks; per-bookmark `wiki_url` supported
-- **Table view** — toggle bookmark list layout on the dashboard
-- **EventStreams** — optional Wikimedia SSE listener (`EVENTSTREAMS_ENABLED=true`); uses `stream.wikimedia.org` only. The server closes long-lived connections periodically; Sentinel reconnects automatically (info-level log, not an error).
-
 ```bash
-# Smoke-test the stream (from backend/)
-USER_AGENT='Sentinel/0.1 (http://localhost:8000; dev@localhost)' PYTHONPATH=. python scripts/test_eventstreams.py
+# Smoke-test EventStreams (from backend/)
+USER_AGENT='Sentinel/0.2 (http://localhost:8000; dev@localhost)' PYTHONPATH=. python scripts/test_eventstreams.py
 ```
+
+### Multi-wiki & preferences
+
+- **Multi-wiki** — per-bookmark `wiki_url`; pick wiki when adding bookmarks
+- **Settings** (`/settings`) — default wiki and interface language
+- **Table view** — toggle bookmark list layout on the dashboard
+
+Configure available wikis via `SUPPORTED_WIKIS` and `DEFAULT_WIKI_URL` in `.env`.
+
+### Admin & moderation
+
+- **Admin hub** (`/admin`) — pending approvals, suspend/reinstate, flagged notes, audit log
+- **Note flagging** — patrollers flag notes; admins restore or remove
+- **Threaded notes** — reply to notes on bookmark targets
+- **OAuth gate** — Wikimedia login with manual admin approval for new users
 
 PII handling stays **checkbox attestation only** — no LLM or external scanning services.
 
-## UI — Wikimedia Codex
+### Interface
 
-The frontend uses [**Codex**](https://doc.wikimedia.org/codex/latest/) (`@wikimedia/codex` 2.6.0), Wikimedia’s design system:
-
-- **Components** — `CdxButton`, `CdxDialog`, `CdxTabs`, `CdxField`, `CdxTextInput`, `CdxSelect`, `CdxMessage`, `CdxToast`, etc.
-- **Styles** — Codex design tokens (`codex.style.css` / `codex.style-rtl.css`); layout helpers in `frontend/src/assets/sentinel.css`
-- **i18n bridge** — `CdxI18nFunction` wired to vue-i18n (`frontend/src/codex/i18n.ts`)
-- **RTL** — Persian locale loads the RTL stylesheet and sets `dir="rtl"`
-
-No Tailwind or custom dark mode — matches Vector/Wikimedia tool conventions.
+- [**Codex**](https://doc.wikimedia.org/codex/latest/) (`@wikimedia/codex`) — Wikimedia design system components and tokens
+- **Dark mode** — user preference, Vector-aligned styling
+- **Internationalization** — English source + community translations via translatewiki.net; RTL locales (e.g. Persian) supported
+- Layout helpers in `frontend/src/assets/sentinel.css`; Codex bridge in `frontend/src/codex/i18n.ts`
 
 ## Internationalization
 
-- **English** (default) plus community translations via [translatewiki.net](https://translatewiki.net/)
-- [vue-i18n](https://vue-i18n.intlify.dev/) + [banana-i18n](https://github.com/wikimedia/banana-i18n) for MediaWiki message syntax
-- Switch language in **Settings** — preference stored in `localStorage` (`sentinel-locale`)
-- RTL locales (e.g. Persian) enable `dir="rtl"` automatically
 - Locale files: `frontend/src/i18n/locales/*.json` (`en.json` + `qqq.json` maintained by developers)
-
-## Phase 3 features (admin)
-
-- **Admin hub** (`/admin`) — pending approvals, user suspend/reinstate, flagged notes queue, audit log
-- **Note flagging** — patrollers flag inappropriate notes; admins restore or remove
-- **Threaded notes** — reply to notes on bookmark targets
-- **Edit bookmarks** — bookmark a specific wiki revision by ID
+- [vue-i18n](https://vue-i18n.intlify.dev/) + [banana-i18n](https://github.com/wikimedia/banana-i18n) for MediaWiki message syntax (`$1`, `{{PLURAL}}`)
+- Switch language in **Settings** — preference stored in `localStorage` (`sentinel-locale`) and synced to the user profile when logged in
+- Run `npm run check:i18n` before committing string changes
 
 ## Tests
 
@@ -96,8 +98,7 @@ npm run build:frontend   # → backend/app/static/
 git add backend/app/static && git commit -m "Build frontend"
 ```
 
-Commit the static assets before pushing — Toolforge does not build the Vue app
-automatically. See `deploy/toolforge.md`.
+Commit the static assets before pushing — Toolforge does not build the Vue app automatically. See `deploy/toolforge.md`.
 
 ## Project layout
 

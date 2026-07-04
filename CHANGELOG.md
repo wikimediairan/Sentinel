@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- README reframed for all Wikimedia projects and languages; phase sections consolidated into feature groups
+
 ## [0.2.1] - 2026-07-03
 
 Stability fixes for Toolforge and local development.
