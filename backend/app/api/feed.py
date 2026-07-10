@@ -14,6 +14,7 @@ from app.services.feed_poller import _notify_channel
 from app.services.mediawiki import MediaWikiClient
 from app.services.redis_client import get_redis, prefixed_key
 from app.services.session import SESSION_COOKIE, get_user_id_from_session
+from app.services.wikis import resolve_allowed_wiki_url
 
 router = APIRouter()
 
@@ -127,7 +128,9 @@ async def get_diff(
 ) -> dict:
     from app.services.mediawiki import MediaWikiResolveError
 
-    client = MediaWikiClient(wiki_url)
+    # Reject non-allowlisted wikis before any outbound MediaWiki request.
+    resolved_wiki = resolve_allowed_wiki_url(wiki_url)
+    client = MediaWikiClient(resolved_wiki)
     try:
         if revid is not None:
             return await client.get_diff_for_revid(revid, parent_revid=parent_revid)
