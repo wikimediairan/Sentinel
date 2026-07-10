@@ -3,7 +3,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.config import get_settings
 from app.core.security import utcnow
 from app.database import get_db
 from app.dependencies import require_active_user
@@ -13,6 +12,7 @@ from app.models.collection import Collection
 from app.models.user import User
 from app.schemas.bookmark import BookmarkCreate, BookmarkResponse, BookmarkUpdate
 from app.services.mediawiki import MediaWikiClient, MediaWikiResolveError
+from app.services.wikis import resolve_allowed_wiki_url
 
 router = APIRouter()
 
@@ -52,8 +52,8 @@ async def create_bookmark(
     user: User = Depends(require_active_user),
     db: AsyncSession = Depends(get_db),
 ) -> BookmarkResponse:
-    settings = get_settings()
-    wiki_url = payload.wiki_url or settings.default_wiki_url
+    # Reject non-allowlisted wikis before any outbound MediaWiki request.
+    wiki_url = resolve_allowed_wiki_url(payload.wiki_url)
     client = MediaWikiClient(wiki_url)
 
     try:

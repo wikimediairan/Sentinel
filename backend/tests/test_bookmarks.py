@@ -112,3 +112,64 @@ async def test_create_edit_bookmark(user_client):
     assert data["bookmark_type"] == BookmarkType.edit.value
     assert data["target_id"] == "12345"
     assert data["tags"] == ["suspect"]
+
+
+@pytest.mark.asyncio
+async def test_create_bookmark_rejects_unsupported_wiki(user_client):
+    """T431886: non-allowlisted wiki_url must 400 before MediaWiki is called."""
+    with patch("app.api.bookmarks.MediaWikiClient") as mock_client:
+        response = await user_client.post(
+            "/api/bookmarks",
+            json={
+                "bookmark_type": "user",
+                "query": "Someone",
+                "wiki_url": "https://not-a-real-wiki.example.org",
+            },
+        )
+
+    assert response.status_code == 400
+    assert "supported" in response.json()["detail"].lower()
+    mock_client.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_create_bookmark_accepts_supported_wiki(user_client):
+    """T431886: allowlisted wiki (with trailing slash) is normalized and used."""
+    with patch("app.api.bookmarks.MediaWikiClient") as mock_client:
+        instance = mock_client.return_value
+        instance.resolve_user = AsyncMock(return_value=USER_RESOLVED)
+
+        response = await user_client.post(
+            "/api/bookmarks",
+            json={
+                "bookmark_type": "user",
+                "query": "SuspiciousUser",
+                "wiki_url": "https://en.wikipedia.org/",
+            },
+        )
+
+    assert response.status_code == 201
+    data = response.json()
+    assert data["wiki_url"] == "https://en.wikipedia.org"
+    mock_client.assert_called_once_with("https://en.wikipedia.org")
+
+
+@pytest.mark.asyncio
+async def test_create_bookmark_default_wiki_when_omitted(user_client):
+    """T431886: omitted wiki_url uses DEFAULT_WIKI_URL (always allowlisted)."""
+    with patch("app.api.bookmarks.MediaWikiClient") as mock_client:
+        instance = mock_client.return_value
+        instance.resolve_user = AsyncMock(return_value=USER_RESOLVED)
+
+        response = await user_client.post(
+            "/api/bookmarks",
+            json={"bookmark_type": "user", "query": "SuspiciousUser"},
+        )
+
+    assert response.status_code == 201
+    from app.config import get_settings
+    from app.services.wikis import normalize_wiki_url
+
+    expected = normalize_wiki_url(get_settings().default_wiki_url)
+    assert response.json()["wiki_url"] == expected
+    mock_client.assert_called_once_with(expected)
