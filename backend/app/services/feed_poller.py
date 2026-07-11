@@ -86,16 +86,18 @@ class FeedPoller:
             elif bookmark.bookmark_type == BookmarkType.article:
                 article_targets[(bookmark.wiki_url, bookmark.target_id)].add(bookmark.user_id)
 
+        # Always bypass MediaWiki Redis cache so live notifications are not
+        # delayed by CONTRIBS_CACHE_TTL / REVISIONS_CACHE_TTL (T431888).
         for (wiki_url, username), user_ids in user_targets.items():
             client = MediaWikiClient(wiki_url)
-            edits = await client.get_user_contribs(username, limit=10)
+            edits = await client.get_user_contribs(username, limit=10, refresh=True)
             published += await self._publish_new_edits(
                 redis, edits, user_ids, wiki_url, "user", username
             )
 
         for (wiki_url, page_id), user_ids in article_targets.items():
             client = MediaWikiClient(wiki_url)
-            edits = await client.get_article_revisions([page_id], limit=10)
+            edits = await client.get_article_revisions([page_id], limit=10, refresh=True)
             published += await self._publish_new_edits(
                 redis, edits, user_ids, wiki_url, "article", page_id
             )
