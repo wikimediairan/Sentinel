@@ -102,14 +102,21 @@ class MediaWikiClient:
         await redis.setex(parent_key, REV_PARENT_CACHE_TTL, str(parent_revid))
         return parent_revid
 
-    async def get_user_contribs(self, username: str, limit: int = 20) -> list[UserEditItem]:
+    async def get_user_contribs(
+        self,
+        username: str,
+        limit: int = 20,
+        *,
+        refresh: bool = False,
+    ) -> list[UserEditItem]:
         cache_key = prefixed_key(f"contribs:{self.wiki_url}:{username}:{limit}")
         redis = get_redis()
-        cached = await redis.get(cache_key)
-        if cached:
-            import json
-
-            return [UserEditItem.model_validate(item) for item in json.loads(cached)]
+        if refresh:
+            await redis.delete(cache_key)
+        else:
+            cached = await redis.get(cache_key)
+            if cached:
+                return [UserEditItem.model_validate(item) for item in json.loads(cached)]
 
         data = await self._get(
             {
@@ -140,8 +147,6 @@ class MediaWikiClient:
                 )
             )
 
-        import json
-
         await redis.setex(cache_key, CONTRIBS_CACHE_TTL, json.dumps([i.model_dump() for i in items]))
         await asyncio.sleep(1.1)
         return items
@@ -155,8 +160,6 @@ class MediaWikiClient:
     ) -> list[UserEditItem]:
         if not page_ids:
             return []
-
-        import json
 
         redis = get_redis()
         items: list[UserEditItem] = []

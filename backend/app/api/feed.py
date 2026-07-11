@@ -12,7 +12,7 @@ from app.models.user import User
 from app.schemas.feed import UserEditItem
 from app.services.feed_poller import _notify_channel
 from app.services.mediawiki import MediaWikiClient
-from app.services.redis_client import get_redis, prefixed_key
+from app.services.redis_client import get_redis
 from app.services.session import SESSION_COOKIE, get_user_id_from_session
 from app.services.wikis import resolve_allowed_wiki_url
 
@@ -48,13 +48,6 @@ async def watchlist_edits_feed(
     user_bookmarks = [b for b in bookmarks if b.bookmark_type == BookmarkType.user]
     article_bookmarks = [b for b in bookmarks if b.bookmark_type == BookmarkType.article]
 
-    if refresh:
-        redis = get_redis()
-        for bookmark in user_bookmarks:
-            await redis.delete(prefixed_key(f"contribs:{bookmark.wiki_url}:{bookmark.title}:20"))
-        for bookmark in article_bookmarks:
-            await redis.delete(prefixed_key(f"revisions:{bookmark.wiki_url}:{bookmark.target_id}:20"))
-
     edits: list[UserEditItem] = []
 
     articles_by_wiki: dict[str, list[str]] = {}
@@ -63,7 +56,7 @@ async def watchlist_edits_feed(
 
     for bookmark in user_bookmarks:
         client = MediaWikiClient(bookmark.wiki_url)
-        edits.extend(await client.get_user_contribs(bookmark.title))
+        edits.extend(await client.get_user_contribs(bookmark.title, refresh=refresh))
 
     for wiki_url, page_ids in articles_by_wiki.items():
         client = MediaWikiClient(wiki_url)
