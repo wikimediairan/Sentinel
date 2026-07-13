@@ -95,6 +95,7 @@ async def oauth_callback(
             oauth_access_token=encrypt_token(access_token),
             oauth_refresh_token=encrypt_token(token_data.get("refresh_token", "") or ""),
             approved_at=utcnow() if is_initial_admin else None,
+            last_login=utcnow(), 
         )
         db.add(user)
     else:
