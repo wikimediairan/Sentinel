@@ -17,7 +17,6 @@ become sentinel
 
 toolforge envvars create WIKIMEDIA_OAUTH_CLIENT_ID "..."
 toolforge envvars create WIKIMEDIA_OAUTH_CLIENT_SECRET "..."
-toolforge envvars create SECRET_KEY "$(openssl rand -hex 32)"
 toolforge envvars create TOKEN_ENCRYPTION_KEY "$(python3 -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')"
 toolforge envvars create INITIAL_ADMIN_USERNAME "YourWikiUsername"
 toolforge envvars create REDIS_KEY_PREFIX "$(openssl rand -base64 32)"

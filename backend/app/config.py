@@ -10,7 +10,6 @@ class Settings(BaseSettings):
     wikimedia_oauth_client_secret: str = ""
     wikimedia_oauth_redirect_uri: str = "http://localhost:8000/api/auth/oauth/callback"
 
-    secret_key: str = "change-me"
     token_encryption_key: str = ""
     initial_admin_username: str = ""
     default_wiki_url: str = "https://fa.wikipedia.org"
