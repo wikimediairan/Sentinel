@@ -435,7 +435,6 @@ WIKIMEDIA_OAUTH_CLIENT_SECRET=
 WIKIMEDIA_OAUTH_REDIRECT_URI=https://sentinel.toolforge.org/api/auth/oauth/callback
 
 # App
-SECRET_KEY=
 TOKEN_ENCRYPTION_KEY=          # Fernet key
 INITIAL_ADMIN_USERNAME=
 DEFAULT_WIKI_URL=https://fa.wikipedia.org
